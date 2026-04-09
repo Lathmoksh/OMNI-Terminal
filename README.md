@@ -124,10 +124,6 @@ The composite score (`-1.0` to `+1.0`) is mapped to the following institutional 
 
 
 ---
-
-## 👨‍💻 Hackathon Notice
-This codebase was aggressively built as part of an elite hackathon sprint. Many ML models are stored locally (e.g. `.pkl` and `.pt` weights), and inference engines aggressively monkey-patch specific routines (like YOLOv8 weights handling) for raw speed under tight deadlines. 
-
 ## 🛡️ License
 MIT License.
 
