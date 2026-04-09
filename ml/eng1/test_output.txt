@@ -1,0 +1,551 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.2, pytest-9.0.2, pluggy-1.6.0
+rootdir: C:\Users\01roh\Downloads\hackathon\ml\eng1
+plugins: anyio-4.13.0, asyncio-1.3.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 13 items
+
+tests\test_change_detection.py FFFF                                      [ 30%]
+tests\test_detection.py FFFF                                             [ 61%]
+tests\test_routes.py EEEEF                                               [100%]
+
+=================================== ERRORS ====================================
+___________________ ERROR at setup of test_health_endpoint ____________________
+venv\Lib\site-packages\pytest_asyncio\plugin.py:728: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+tests\conftest.py:63: in client
+    with TestClient(app) as c:
+         ^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:688: in __enter__
+    portal.call(self.wait_startup)
+venv\Lib\site-packages\anyio\from_thread.py:334: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+venv\Lib\site-packages\anyio\from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:723: in wait_startup
+    await receive()
+venv\Lib\site-packages\starlette\testclient.py:714: in receive
+    self.task.result()
+..\..\..\..\Lib\concurrent\futures\_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+venv\Lib\site-packages\anyio\from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:704: in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+venv\Lib\site-packages\fastapi\applications.py:1159: in __call__
+    await super().__call__(scope, receive, send)
+venv\Lib\site-packages\starlette\applications.py:90: in __call__
+    await self.middleware_stack(scope, receive, send)
+venv\Lib\site-packages\starlette\middleware\errors.py:151: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\starlette\middleware\exceptions.py:49: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:660: in __call__
+    await self.middleware_stack(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:669: in app
+    await self.lifespan(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:638: in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:216: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\main.py:19: in lifespan
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+___________ ERROR at setup of test_geospatial_endpoint_returns_200 ____________
+venv\Lib\site-packages\pytest_asyncio\plugin.py:728: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+tests\conftest.py:63: in client
+    with TestClient(app) as c:
+         ^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:688: in __enter__
+    portal.call(self.wait_startup)
+venv\Lib\site-packages\anyio\from_thread.py:334: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+venv\Lib\site-packages\anyio\from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:723: in wait_startup
+    await receive()
+venv\Lib\site-packages\starlette\testclient.py:714: in receive
+    self.task.result()
+..\..\..\..\Lib\concurrent\futures\_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+venv\Lib\site-packages\anyio\from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:704: in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+venv\Lib\site-packages\fastapi\applications.py:1159: in __call__
+    await super().__call__(scope, receive, send)
+venv\Lib\site-packages\starlette\applications.py:90: in __call__
+    await self.middleware_stack(scope, receive, send)
+venv\Lib\site-packages\starlette\middleware\errors.py:151: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\starlette\middleware\exceptions.py:49: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:660: in __call__
+    await self.middleware_stack(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:669: in app
+    await self.lifespan(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:638: in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:216: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\main.py:19: in lifespan
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+________________ ERROR at setup of test_geospatial_invalid_lat ________________
+venv\Lib\site-packages\pytest_asyncio\plugin.py:728: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+tests\conftest.py:63: in client
+    with TestClient(app) as c:
+         ^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:688: in __enter__
+    portal.call(self.wait_startup)
+venv\Lib\site-packages\anyio\from_thread.py:334: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+venv\Lib\site-packages\anyio\from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:723: in wait_startup
+    await receive()
+venv\Lib\site-packages\starlette\testclient.py:714: in receive
+    self.task.result()
+..\..\..\..\Lib\concurrent\futures\_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+venv\Lib\site-packages\anyio\from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:704: in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+venv\Lib\site-packages\fastapi\applications.py:1159: in __call__
+    await super().__call__(scope, receive, send)
+venv\Lib\site-packages\starlette\applications.py:90: in __call__
+    await self.middleware_stack(scope, receive, send)
+venv\Lib\site-packages\starlette\middleware\errors.py:151: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\starlette\middleware\exceptions.py:49: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:660: in __call__
+    await self.middleware_stack(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:669: in app
+    await self.lifespan(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:638: in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:216: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\main.py:19: in lifespan
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+______________ ERROR at setup of test_geospatial_missing_entity _______________
+venv\Lib\site-packages\pytest_asyncio\plugin.py:728: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+tests\conftest.py:63: in client
+    with TestClient(app) as c:
+         ^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:688: in __enter__
+    portal.call(self.wait_startup)
+venv\Lib\site-packages\anyio\from_thread.py:334: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+venv\Lib\site-packages\anyio\from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:723: in wait_startup
+    await receive()
+venv\Lib\site-packages\starlette\testclient.py:714: in receive
+    self.task.result()
+..\..\..\..\Lib\concurrent\futures\_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+venv\Lib\site-packages\anyio\from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:704: in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+venv\Lib\site-packages\fastapi\applications.py:1159: in __call__
+    await super().__call__(scope, receive, send)
+venv\Lib\site-packages\starlette\applications.py:90: in __call__
+    await self.middleware_stack(scope, receive, send)
+venv\Lib\site-packages\starlette\middleware\errors.py:151: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\starlette\middleware\exceptions.py:49: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:660: in __call__
+    await self.middleware_stack(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:669: in app
+    await self.lifespan(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:638: in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:216: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\main.py:19: in lifespan
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+================================== FAILURES ===================================
+______________________ test_zero_change_identical_images ______________________
+tests\test_change_detection.py:23: in test_zero_change_identical_images
+    result = calculate_change_detection(img, img.copy())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\services\change_detection.py:73: in calculate_change_detection
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+_________________________ test_large_change_detected __________________________
+tests\test_change_detection.py:35: in test_large_change_detected
+    result = calculate_change_detection(img_current, img_baseline)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\services\change_detection.py:73: in calculate_change_detection
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+____________________ test_cloud_mask_error_on_extreme_diff ____________________
+tests\test_change_detection.py:45: in test_cloud_mask_error_on_extreme_diff
+    calculate_change_detection(img_current, img_baseline)
+app\services\change_detection.py:73: in calculate_change_detection
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+_____________________ test_no_construction_on_minor_diff ______________________
+tests\test_change_detection.py:55: in test_no_construction_on_minor_diff
+    result = calculate_change_detection(img_noisy, img)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\services\change_detection.py:73: in calculate_change_detection
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+_________________________ test_vehicle_count_correct __________________________
+tests\test_detection.py:43: in test_vehicle_count_correct
+    result = run_object_detection(image)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\services\detection.py:75: in run_object_detection
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+________________________ test_activity_score_in_range _________________________
+tests\test_detection.py:55: in test_activity_score_in_range
+    result = run_object_detection(image)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\services\detection.py:75: in run_object_detection
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+___________________ test_building_count_with_capable_model ____________________
+tests\test_detection.py:66: in test_building_count_with_capable_model
+    result = run_object_detection(image)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\services\detection.py:75: in run_object_detection
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+_______________________ test_zero_vehicles_low_activity _______________________
+tests\test_detection.py:78: in test_zero_vehicles_low_activity
+    result = run_object_detection(image)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\services\detection.py:75: in run_object_detection
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+___________________ test_geospatial_503_on_satellite_error ____________________
+tests\test_routes.py:59: in test_geospatial_503_on_satellite_error
+    with TestClient(app) as c:
+         ^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:688: in __enter__
+    portal.call(self.wait_startup)
+venv\Lib\site-packages\anyio\from_thread.py:334: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+venv\Lib\site-packages\anyio\from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:723: in wait_startup
+    await receive()
+venv\Lib\site-packages\starlette\testclient.py:714: in receive
+    self.task.result()
+..\..\..\..\Lib\concurrent\futures\_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+venv\Lib\site-packages\anyio\from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\starlette\testclient.py:704: in lifespan
+    await self.app(scope, self.stream_receive.receive, self.stream_send.send)
+venv\Lib\site-packages\fastapi\applications.py:1159: in __call__
+    await super().__call__(scope, receive, send)
+venv\Lib\site-packages\starlette\applications.py:90: in __call__
+    await self.middleware_stack(scope, receive, send)
+venv\Lib\site-packages\starlette\middleware\errors.py:151: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\starlette\middleware\exceptions.py:49: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:660: in __call__
+    await self.middleware_stack(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:669: in app
+    await self.lifespan(scope, receive, send)
+venv\Lib\site-packages\starlette\routing.py:638: in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:216: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+               ^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\Lib\contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\main.py:19: in lifespan
+    settings = get_settings()
+               ^^^^^^^^^^^^^^
+app\core\config.py:47: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+venv\Lib\site-packages\pydantic_settings\main.py:242: in __init__
+    super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for Settings
+E   sh_client_id
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+E   sh_client_secret
+E     Field required [type=missing, input_value={}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.12/v/missing
+=========================== short test summary info ===========================
+FAILED tests/test_change_detection.py::test_zero_change_identical_images - py...
+FAILED tests/test_change_detection.py::test_large_change_detected - pydantic_...
+FAILED tests/test_change_detection.py::test_cloud_mask_error_on_extreme_diff
+FAILED tests/test_change_detection.py::test_no_construction_on_minor_diff - p...
+FAILED tests/test_detection.py::test_vehicle_count_correct - pydantic_core._p...
+FAILED tests/test_detection.py::test_activity_score_in_range - pydantic_core....
+FAILED tests/test_detection.py::test_building_count_with_capable_model - pyda...
+FAILED tests/test_detection.py::test_zero_vehicles_low_activity - pydantic_co...
+FAILED tests/test_routes.py::test_geospatial_503_on_satellite_error - pydanti...
+ERROR tests/test_routes.py::test_health_endpoint - pydantic_core._pydantic_co...
+ERROR tests/test_routes.py::test_geospatial_endpoint_returns_200 - pydantic_c...
+ERROR tests/test_routes.py::test_geospatial_invalid_lat - pydantic_core._pyda...
+ERROR tests/test_routes.py::test_geospatial_missing_entity - pydantic_core._p...
+========================= 9 failed, 4 errors in 1.39s =========================

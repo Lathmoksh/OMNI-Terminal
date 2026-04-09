@@ -1,0 +1,30 @@
+# ── Core framework ───────────────────────────────────────────────────────────
+fastapi==0.110.0
+uvicorn[standard]==0.29.0
+pydantic==2.7.0
+pydantic-settings==2.2.1
+
+# ── Data & NLP ─────────────────────────────────────────────────────────────
+praw==7.7.1
+nltk==3.8.1
+scikit-learn
+numpy==1.26.4
+pandas==2.2.1
+xgboost
+ta
+
+# ── FinBERT (custom trained BertForSequenceClassification) ──────────────────
+transformers>=4.40.0
+torch>=2.2.0
+safetensors>=0.4.0   # for loading model.safetensors
+
+# ── LLM Integration ──────────────────────────────────────────────────────────
+groq==0.4.2
+
+# ── Structured logging ───────────────────────────────────────────────────────
+structlog==24.1.0
+
+# ── Testing ──────────────────────────────────────────────────────────────────
+pytest==8.2.0
+pytest-asyncio==0.23.6
+httpx==0.27.0

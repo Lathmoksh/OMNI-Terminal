@@ -1,0 +1,342 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    /* Pure Black Background - Classic Bloomberg */
+    --bg-base: #000000;
+    --bg-surface: #0a0a0a;
+    --bg-surface-hover: #111111;
+    
+    /* Terminal Borders */
+    --term-border: #333333;
+    --term-border-accent: rgba(255, 136, 0, 0.4);
+
+    /* Text */
+    --text-primary: #ffffff;
+    --text-secondary: #b3b3b3;
+    --text-muted: #666666;
+
+    /* Semantic Terminal Colors */
+    --bloomberg-orange: #ff8800;
+    --bloomberg-amber: #ffcc00;
+    --accent: #ff8800; /* Main accent maps to orange */
+    --accent-glow: rgba(255, 136, 0, 0.15);
+    
+    /* High contrast Data Colors */
+    --success: #00ff00;
+    --success-bg: rgba(0, 255, 0, 0.1);
+    --danger: #ff3333;
+    --danger-bg: rgba(255, 51, 51, 0.1);
+    --warning: #ffcc00;
+    --warning-bg: rgba(255, 204, 0, 0.1);
+    --info: #00ccff;
+
+    /* Typography */
+    --font-ui: 'Inter', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+    --font-display: 'IBM Plex Mono', monospace;
+
+    /* Sharp Terminal Corners */
+    --radius-term: 2px;
+}
+
+/* ----------------------------------------------------
+   BASE & RESET
+---------------------------------------------------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: var(--font-ui);
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    line-height: 1.5;
+    -webkit-font-smoothing: none; /* Make fonts rendering sharp */
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    font-size: 13px;
+}
+::selection { background: var(--bloomberg-orange); color: #000; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-base); border-left: 1px solid var(--term-border); }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: var(--bloomberg-orange); }
+
+/* ----------------------------------------------------
+   PREMIUM BACKGROUND (TERMINAL BLACK)
+---------------------------------------------------- */
+.premium-bg {
+    position: fixed; inset: 0; z-index: -1;
+    background-color: var(--bg-base);
+}
+.noise-overlay { display: none; } /* No noise in true Bloomberg terminal */
+.ambient-glow { display: none; } /* Raw data, no glowing backdrops */
+
+/* ----------------------------------------------------
+   CINEMATIC PRELOADER -> TERMINAL BOOT SEQUENCE
+---------------------------------------------------- */
+.preloader {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-base);
+    transition: opacity 0.4s linear, visibility 0.4s;
+}
+.preloader.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+.preloader-center { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; font-family: var(--font-mono); width: 400px;}
+.brand-reveal { display: flex; flex-direction: column; gap: 4px; }
+.brand-omni { font-size: 24px; font-weight: 700; color: var(--bloomberg-orange); letter-spacing: 2px; }
+.brand-tag { font-size: 10px; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase; }
+.loader-wrapper { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.loader-track { height: 4px; width: 100%; background: #222; position: relative; }
+.loader-fill { position: absolute; top: 0; left: 0; height: 100%; background: var(--bloomberg-orange); transition: width 0.1s linear; }
+.loader-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-primary); }
+
+/* ----------------------------------------------------
+   APP SHELL
+---------------------------------------------------- */
+.app-shell { display: flex; flex-direction: column; min-height: 100vh; padding: 0; }
+
+/* ----------------------------------------------------
+   TICKER (DATA RIBBON)
+---------------------------------------------------- */
+.news-ticker {
+    height: 28px; display: flex; align-items: center; padding: 0 16px;
+    background: var(--bg-base); border-bottom: 2px solid var(--bloomberg-orange); z-index: 100;
+}
+.ticker-label {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    color: #000; background: var(--bloomberg-orange); padding: 0 12px; height: 100%; margin-left: -16px; margin-right: 16px; text-transform: uppercase;
+}
+.ticker-live { width: 6px; height: 6px; background: #000; }
+.ticker-track { flex: 1; overflow: hidden; }
+.ticker-content { display: flex; gap: 40px; animation: scrollTicker 40s linear infinite; width: max-content; }
+.ticker-content:hover { animation-play-state: paused; }
+@keyframes scrollTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-item { font-family: var(--font-mono); font-size: 12px; color: var(--text-primary); font-weight: 500;}
+.ticker-divider { color: var(--term-border); font-size: 12px; align-self: center; }
+.ticker-item .up { color: var(--success); }
+.ticker-item .down { color: var(--danger); }
+.ticker-item.hot { color: var(--bloomberg-amber); }
+.ticker-item.alert { color: var(--bloomberg-orange); }
+
+/* ----------------------------------------------------
+   HEADER LOGO & SEARCH
+---------------------------------------------------- */
+.header {
+    display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; gap: 32px;
+    border-bottom: 1px solid var(--term-border); background: var(--bg-surface);
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.icon-omni { color: var(--bloomberg-orange); }
+.logo-text { display: flex; flex-direction: column; }
+.logo-omni { font-family: var(--font-mono); font-size: 16px; font-weight: 700; letter-spacing: 1px; color: var(--bloomberg-orange); }
+.logo-tag { font-family: var(--font-mono); font-size: 9px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+
+.header-center { flex: 1; max-width: 600px; }
+.search-container {
+    position: relative; display: flex; align-items: center;
+    background: #000; border: 1px solid var(--term-border); border-radius: var(--radius-term);
+}
+.search-container:focus-within { border-color: var(--bloomberg-orange); }
+.search-icon { position: absolute; left: 12px; color: var(--text-muted); width: 14px; height: 14px; }
+.search-input {
+    width: 100%; height: 32px; background: transparent; border: none; outline: none;
+    padding: 0 40px 0 36px; font-family: var(--font-mono); font-size: 13px; color: var(--bloomberg-orange);
+}
+.search-input::placeholder { color: var(--text-muted); font-family: var(--font-ui); }
+.search-kbd {
+    position: absolute; right: 8px; font-family: var(--font-mono); font-size: 9px;
+    padding: 2px 4px; background: #222; border: 1px solid #444; color: var(--text-secondary); border-radius: 2px;
+}
+
+.header-right { display: flex; align-items: center; gap: 20px; }
+.market-status { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; }
+.status-indicator { width: 6px; height: 6px; background: var(--success); }
+.status-text { color: var(--success); font-weight: 600; text-transform: uppercase; }
+.time-display { font-family: var(--font-mono); font-size: 12px; color: var(--text-primary); }
+.clock-time { color: var(--bloomberg-orange); font-weight: 600; }
+
+/* ----------------------------------------------------
+   MAIN GRID (SHARP CONTAINERS)
+---------------------------------------------------- */
+.main-grid {
+    display: grid; grid-template-columns: 320px 1fr 340px; gap: 8px; padding: 12px; flex: 1;
+    background: var(--bg-base);
+}
+.col-left, .col-center, .col-right { display: flex; flex-direction: column; gap: 8px; }
+
+.intel-card {
+    background: var(--bg-surface); border: 1px solid var(--term-border); border-radius: var(--radius-term);
+    overflow: hidden; display: flex; flex-direction: column;
+}
+.intel-card:hover { border-color: var(--term-border-accent); }
+
+.card-header {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border-bottom: 1px solid var(--term-border); background: #0f0f0f;
+}
+.card-icon { font-size: 12px; color: var(--bloomberg-orange); display: none; }
+.card-title { flex: 1; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Badges */
+.live-badge, .card-badge, .nlp-badge, .regime-badge {
+    padding: 2px 4px; font-family: var(--font-mono); font-size: 9px; font-weight: 700; border-radius: var(--radius-term); text-transform: uppercase;
+}
+.live-badge { background: var(--success); color: #000; }
+.card-badge { background: #333; color: #fff; }
+.nlp-badge { background: var(--info); color: #000; }
+.regime-badge { background: var(--warning); color: #000; }
+
+/* ----------------------------------------------------
+   INTELLIGENCE SCORE
+---------------------------------------------------- */
+.score-ring-container { position: relative; display: flex; justify-content: center; padding: 24px 0; background: #000; }
+.score-ring { width: 120px; height: 120px; transform: rotate(-90deg); }
+.score-ring circle:first-child { stroke: #222; }
+#score-arc { stroke: var(--bloomberg-orange); stroke-dasharray: 534; stroke-dashoffset: 107; transition: stroke-dashoffset 0.5s linear; }
+.score-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.score-number { font-family: var(--font-mono); font-size: 32px; font-weight: 700; color: var(--bloomberg-orange); line-height: 1; }
+.score-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-primary); margin-top: 6px; font-weight: 600; background: rgba(255,136,0,0.2); padding: 2px 6px; border-radius: 2px; }
+
+.score-breakdown { padding: 12px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--term-border); background: var(--bg-surface); }
+.score-item { display: flex; align-items: center; gap: 8px; }
+.score-item-label { width: 80px; font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary); text-transform: uppercase; }
+.score-item-bar { flex: 1; height: 12px; background: #000; border: 1px solid #333; }
+.score-item-fill { height: 100%; background: var(--bloomberg-amber); }
+.score-item-fill.sentiment { background: var(--bloomberg-orange); }
+.score-item-fill.geo { background: var(--info); }
+.score-item-fill.tech { background: var(--text-primary); }
+.score-item-value { width: 24px; font-family: var(--font-mono); font-size: 11px; text-align: right; color: var(--text-primary); }
+
+/* ----------------------------------------------------
+   ENTITY PROFILE
+---------------------------------------------------- */
+.entity-profile { padding: 16px; background: #000; display: flex; flex-direction: column; flex: 1; }
+.entity-main { display: flex; flex-direction: column; margin-bottom: 12px; }
+.entity-ticker { font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--bloomberg-orange); }
+.entity-name { font-size: 12px; color: var(--text-secondary); }
+.entity-price { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px dashed #333; }
+.price-value { font-family: var(--font-mono); font-size: 28px; font-weight: 600; color: var(--text-primary); }
+.price-change { font-family: var(--font-mono); font-size: 14px; font-weight: 600; }
+.price-change.up { color: var(--success); }
+.price-change.down { color: var(--danger); }
+
+.entity-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stat { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid #1a1a1a; }
+.stat-label { font-family: var(--font-ui); font-size: 11px; color: var(--text-secondary); }
+.stat-value { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--bloomberg-amber); }
+
+/* ----------------------------------------------------
+   GEOSPATIAL & SIGNALS
+---------------------------------------------------- */
+.geo-container { padding: 12px; display: flex; flex-direction: column; gap: 12px; background: #000; flex: 1; }
+.geo-map {
+    position: relative; height: 160px; background: #111; border: 1px solid var(--term-border);
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.map-placeholder { display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 2; }
+.sat-icon { font-size: 20px; filter: grayscale(1); opacity: 0.8; }
+.map-coords { font-family: var(--font-mono); font-size: 11px; color: var(--success); background: #000; padding: 2px 6px; border: 1px solid var(--success); display: flex; gap: 8px; }
+.map-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary); text-transform: uppercase; }
+.map-overlay { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px); pointer-events: none; z-index: 10; display: block; }
+
+.geo-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.geo-metric {
+    background: #0a0a0a; padding: 12px 8px; border: 1px solid #222;
+    display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center;
+}
+.geo-metric.highlight { border-color: var(--bloomberg-orange); }
+.metric-icon { display: none; }
+.metric-data { display: flex; flex-direction: column; gap: 4px; }
+.metric-value { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--bloomberg-amber); }
+.geo-metric.highlight .metric-value { color: var(--bloomberg-orange); }
+.metric-label { font-family: var(--font-mono); font-size: 9px; color: var(--text-secondary); text-transform: uppercase; line-height: 1.2; }
+
+.signals-list { display: flex; flex-direction: column; background: #000; flex: 1; }
+.signal-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px; border-bottom: 1px solid #1a1a1a;
+}
+.signal-row:hover { background: #050505; }
+.signal-badge {
+    padding: 4px 0; font-family: var(--font-mono); font-size: 11px; font-weight: 700; width: 48px; text-align: center; border-radius: 2px;
+}
+.signal-badge.buy { background: var(--success); color: #000; }
+.signal-badge.sell { background: var(--danger); color: #fff; }
+.signal-badge.hold { background: var(--warning); color: #000; }
+.signal-badge.watch { background: #333; color: #fff; }
+
+.signal-content { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.signal-entity { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.signal-price { color: var(--bloomberg-amber); font-weight: 500; font-size: 11px; }
+.signal-reason { font-family: var(--font-ui); font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
+
+.signal-conf { display: flex; flex-direction: column; align-items: flex-end; }
+.conf-value { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.conf-label { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); }
+
+/* ----------------------------------------------------
+   RIGHT COLUMN (NEWS & MACRO)
+---------------------------------------------------- */
+.news-feed { display: flex; flex-direction: column; background: #000; flex: 1; }
+.news-item { display: flex; gap: 12px; padding: 12px; border-bottom: 1px dotted #333; }
+.news-item:hover { background: #0a0a0a; }
+.news-sentiment { font-family: var(--font-mono); font-size: 12px; margin-top: 2px; }
+.news-item.positive .news-sentiment { color: var(--success); }
+.news-item.negative .news-sentiment { color: var(--danger); }
+.news-item.neutral .news-sentiment { color: var(--text-muted); }
+
+.news-content { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.news-headline { font-family: var(--font-ui); font-size: 12px; font-weight: 500; color: var(--text-primary); line-height: 1.4; }
+.news-headline:hover { color: var(--bloomberg-orange); cursor: pointer; text-decoration: underline; }
+.news-meta { display: flex; gap: 8px; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+.news-impact { font-weight: 700; }
+.news-impact.high { color: var(--danger); }
+
+.macro-grid { padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #000; }
+.macro-item { display: flex; flex-direction: column; gap: 4px; padding: 8px; background: #0a0a0a; border: 1px solid #1a1a1a; }
+.macro-item.full-width { grid-column: 1 / -1; display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
+.macro-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary); text-transform: uppercase; }
+.macro-value { font-family: var(--font-mono); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.macro-value.warning { color: var(--warning); }
+.macro-value.good { color: var(--success); }
+.macro-value.danger { color: var(--danger); }
+.macro-value.accent { color: var(--bloomberg-orange); }
+
+.macro-bar { width: 100%; height: 4px; background: #000; border: 1px solid #222; margin-top: 4px; }
+.macro-item.full-width .macro-bar { display: none; }
+.macro-fill { height: 100%; }
+.macro-fill.warning { background: var(--warning); }
+.macro-fill.good { background: var(--success); }
+.macro-fill.danger { background: var(--danger); }
+
+.risk-grid { padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #000; }
+.risk-item { display: flex; flex-direction: column; gap: 4px; padding: 12px 8px; background: #0a0a0a; border-left: 2px solid var(--term-border); }
+.risk-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+.risk-value { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+.risk-value.warning { color: var(--warning); }
+.risk-value.danger { color: var(--danger); }
+.risk-value.good { color: var(--success); }
+
+/* ----------------------------------------------------
+   AI SUMMARY FOOTER (TERMINAL LOG)
+---------------------------------------------------- */
+.ai-summary {
+    display: flex; align-items: stretch; gap: 0; padding: 0;
+    background: #000; border-top: 1px solid var(--term-border); flex-shrink: 0;
+}
+.summary-icon {
+    width: 48px; display: flex; align-items: center; justify-content: center;
+    background: var(--bloomberg-orange); color: #000;
+}
+.summary-icon svg { width: 20px; height: 20px; }
+.summary-content { flex: 1; display: flex; align-items: center; padding: 0 16px; gap: 12px; }
+.summary-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+.summary-text { font-family: var(--font-mono); font-size: 12px; color: var(--success); line-height: 1.4; }
+.summary-action { display: flex; align-items: center; padding: 0 16px; border-left: 1px solid var(--term-border); }
+.action-badge {
+    padding: 6px 20px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; border-radius: 2px; cursor: pointer;
+}
+.action-badge.buy { background: var(--success); color: #000; border: 1px solid #fff; }
+.action-badge.buy:hover { background: #00cc00; }
+
+/* Utilities */
+.live-blink { animation: live-blink 1s step-end infinite; }
+@keyframes live-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }

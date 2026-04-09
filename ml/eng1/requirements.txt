@@ -1,0 +1,30 @@
+# ── Core framework ───────────────────────────────────────────────────────────
+fastapi==0.110.0
+uvicorn[standard]==0.29.0
+pydantic==2.7.0
+pydantic-settings==2.2.1
+
+# ── Sentinel Hub SDK ─────────────────────────────────────────────────────────
+sentinelhub==3.10.2
+
+# ── Retry logic ──────────────────────────────────────────────────────────────
+tenacity==8.2.3
+
+# ── Computer Vision ──────────────────────────────────────────────────────────
+opencv-python-headless==4.9.0.80
+numpy==1.26.4
+
+# ── Object Detection ─────────────────────────────────────────────────────────
+ultralytics==8.2.9
+# torch is installed separately to allow CPU vs CUDA variant selection:
+#   CPU:  pip install torch==2.3.0
+#   CUDA: pip install torch==2.3.0+cu121 --extra-index-url https://download.pytorch.org/whl/cu121
+torch>=2.3.0
+
+# ── Structured logging ───────────────────────────────────────────────────────
+structlog==24.1.0
+
+# ── Testing ──────────────────────────────────────────────────────────────────
+pytest==8.2.0
+pytest-asyncio==0.23.6
+httpx==0.27.0          # required by FastAPI TestClient

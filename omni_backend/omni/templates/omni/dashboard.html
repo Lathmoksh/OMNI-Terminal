@@ -1,0 +1,285 @@
+{% extends 'omni/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Premium Background -->
+<div class="premium-bg">
+    <div class="noise-overlay"></div>
+    <div class="ambient-glow glow-1" style="width: 60vw; height: 60vw; opacity: 0.15; top: -10vw; left: -10vw;"></div>
+    <div class="ambient-glow glow-2" style="width: 50vw; height: 50vw; opacity: 0.15; bottom: -10vw; right: -5vw;"></div>
+</div>
+
+<!-- Cinematic Preloader -->
+<div id="preloader" class="preloader">
+    <div class="preloader-center">
+        <div class="brand-reveal">
+            <span class="brand-omni">OMNI</span>
+            <span class="brand-tag">INSTITUTIONAL GRADE</span>
+        </div>
+        <div class="loader-wrapper">
+            <div class="loader-track">
+                <div id="preloader-fill" class="loader-fill"></div>
+            </div>
+            <div class="loader-meta">
+                <span id="preloader-status" class="status-msg">Authenticating secure payload...</span>
+                <span id="preloader-pct" class="status-pct">0%</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Dashboard Specific Premium Overlays */
+.dashboard-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    padding-top: 4rem;
+    z-index: 10;
+}
+
+.market-cards {
+    display: flex;
+    gap: 2rem;
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 4rem;
+}
+
+.market-card {
+    background: rgba(16, 20, 24, 0.4);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s;
+}
+
+.market-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(0, 245, 212, 0.3);
+}
+
+.mc-header {
+    font-family: 'Space Grotesk', sans-serif;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+    margin-bottom: 0.5rem;
+}
+
+.mc-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.2rem;
+    font-weight: 500;
+    color: white;
+    margin-bottom: 0.5rem;
+}
+
+.mc-change {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.mc-change.up { color: #00f5d4; }
+.mc-change.down { color: #ff003c; }
+
+.search-module {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.search-module h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    color: white;
+    font-size: 3.5rem;
+    font-weight: 600;
+    letter-spacing: -1px;
+    margin-bottom: 1rem;
+    text-shadow: 0 0 40px rgba(0, 245, 212, 0.15);
+}
+
+.search-module p {
+    color: #64748b;
+    font-family: 'Inter', sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 3rem;
+}
+</style>
+
+<!-- Main App -->
+<div id="app-shell" class="app-shell" style="display: none; height: 100vh; overflow-y: auto;">
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-symbol">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-omni">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+            </div>
+            <div class="logo-text">
+                <span class="logo-omni">OMNI</span>
+                <span class="logo-tag">BHARAT INTELLIGENCE</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="market-status">
+                <span class="status-indicator"></span>
+                <span class="status-text">NSE CONNECTED</span>
+            </div>
+            <div class="time-display" id="time-display">09:45:23 IST</div>
+        </div>
+    </header>
+
+    <div class="dashboard-grid">
+        <!-- Live Market Highlights -->
+        <div class="market-cards" id="market-cards">
+            <!-- Loading Skeleton -->
+            <div class="market-card" style="opacity: 0.5;">
+                <div class="mc-header">NIFTY 50</div>
+                <div class="mc-price">.......</div>
+                <div class="mc-change">LOADING</div>
+            </div>
+            <div class="market-card" style="opacity: 0.5;">
+                <div class="mc-header">SENSEX</div>
+                <div class="mc-price">.......</div>
+                <div class="mc-change">LOADING</div>
+            </div>
+        </div>
+
+        <!-- Search Module -->
+        <div class="search-module">
+            <h1>What are we tracking today?</h1>
+            <p>Enter an entity ticker to deploy institutional analysis.</p>
+            
+            <div class="search-container" style="width: 700px; height: 60px;">
+                <div class="search-glow"></div>
+                <svg class="search-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="left: 1.5rem;">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>
+                <input type="text" id="db-search" class="search-input" 
+                       placeholder='Search: "RELIANCE" · "JSW" · "HDFCBANK" · "TATA"' 
+                       style="font-size: 1.2rem; padding: 0 4rem;">
+                <div id="search-loading" class="search-spinner" style="display: none; right: 1.5rem;"></div>
+                <kbd class="search-kbd" style="right: 1.5rem; font-size: 1.2rem;">↵</kbd>
+            </div>
+            
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; color: #475569; font-family: 'Space Grotesk', sans-serif;">
+                <span>POPULAR:</span>
+                <span style="color: #00f5d4; cursor: pointer;" onclick="document.getElementById('db-search').value='RELIANCE';">RELIANCE</span>
+                <span style="color: #00f5d4; cursor: pointer;" onclick="document.getElementById('db-search').value='TCS';">TCS</span>
+                <span style="color: #00f5d4; cursor: pointer;" onclick="document.getElementById('db-search').value='JSW';">JSW</span>
+                <span style="color: #00f5d4; cursor: pointer;" onclick="document.getElementById('db-search').value='TATAMOTORS';">TATAMOTORS</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Handle preloader sequence
+    const appShell = document.getElementById('app-shell');
+    const preloader = document.getElementById('preloader');
+    const fill = document.getElementById('preloader-fill');
+    const pct = document.getElementById('preloader-pct');
+    const statusMsg = document.getElementById('preloader-status');
+    
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += Math.random() * 15;
+        if(progress > 100) progress = 100;
+        
+        fill.style.width = progress + '%';
+        pct.textContent = Math.round(progress) + '%';
+        
+        if (progress > 30) statusMsg.textContent = "Decrypting market telemetry...";
+        if (progress > 70) statusMsg.textContent = "Initializing dashboard matrix...";
+        
+        if (progress === 100) {
+            clearInterval(interval);
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                    appShell.style.display = 'block';
+                    updateTime();
+                    fetchMarketData();
+                }, 500);
+            }, 300);
+        }
+    }, 70);
+
+    // 2. Search Navigation
+    const dbSearch = document.getElementById('db-search');
+    const loading = document.getElementById('search-loading');
+    dbSearch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && dbSearch.value.trim()) {
+            const query = dbSearch.value.trim().toUpperCase();
+            if (loading) loading.style.display = 'block';
+            dbSearch.disabled = true;
+            window.location.href = `/entity/${encodeURIComponent(query)}/`;
+        }
+    });
+
+    // 3. Data Fetch
+    async function fetchMarketData() {
+        try {
+            const res = await fetch('/api/market/');
+            const data = await res.json();
+            if(data.status === 'success' && data.indices) {
+                const container = document.getElementById('market-cards');
+                container.innerHTML = ''; // clear loading state
+                
+                data.indices.forEach(idx => {
+                    if(!idx) return;
+                    const isUp = idx.percent >= 0;
+                    const changeClass = isUp ? 'up' : 'down';
+                    const icon = isUp ? '▲' : '▼';
+                    
+                    const card = document.createElement('div');
+                    card.className = `market-card`;
+                    card.innerHTML = `
+                        <div class="mc-header">${idx.name}</div>
+                        <div class="mc-price">${idx.price.toLocaleString('en-IN', {minimumFractionDigits: 2})}</div>
+                        <div class="mc-change ${changeClass}">${icon} ${Math.abs(idx.change).toFixed(2)} (${Math.abs(idx.percent).toFixed(2)}%)</div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+        } catch(e) {
+            console.error("Dashboard Feed Error: ", e);
+        }
+    }
+
+    // 4. Header Time
+    function updateTime() {
+        const timeDisplay = document.getElementById('time-display');
+        if (timeDisplay) {
+            setInterval(() => {
+                const now = new Date();
+                timeDisplay.textContent = now.toLocaleTimeString('en-US', { hour12: false }) + ' IST';
+            }, 1000);
+        }
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}
