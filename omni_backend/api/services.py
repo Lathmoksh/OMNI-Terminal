@@ -1,15 +1,7 @@
 
 import os
 import httpx
-import torch
 from django.conf import settings
-
-# ── PyTorch 2.6+ Regression Fix ───────────────────────────────────────────────
-# YOLOv8 weights require complex unpickling — we monkeypatch torch.load to 
-# allow loading these trusted assets until Ultralytics adds native support.
-original_load = torch.load
-torch.load = lambda *args, **kwargs: original_load(*args, **{**kwargs, 'weights_only': False})
-# ──────────────────────────────────────────────────────────────────────────────
 
 # ── HedgeFundPredictor Singleton ──────────────────────────────────────────────
 # Loaded once on first use; reused for every request.
@@ -439,6 +431,7 @@ def get_fallback_financial(ticker: str) -> dict:
         })
     
     return {
+        'source_status': 'demo_fallback',
         'entity': {
             'name': data['name'],
             'ticker': ticker.upper(),
@@ -722,7 +715,7 @@ def calculate_intelligence_score(financial: dict, geospatial: dict, text_ml: dic
     # ── Signal 2: XGBoost Price Prediction ───────────────────────────────────
     # pred_ret_close ∈ [-0.08, +0.08] → normalize by dividing by 0.08
     predictions = text_ml.get('predictions', {})
-    price_target = predictions.get('priceTarget', {})
+    price_target = predictions.get('priceTarget') or {}
     direction = price_target.get('direction', 'neutral')
     xgb_probability = price_target.get('probability', 0.5)
     # Convert direction + probability into a signed signal

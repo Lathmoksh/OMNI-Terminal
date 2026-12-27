@@ -20,7 +20,8 @@ class EarningsBeatResult(BaseModel):
     confidence: Literal["low", "medium", "high", "very_high"]
 
 class PriceTargetResult(BaseModel):
-    oneMonth: float
+    oneMonth: Optional[float] = None  # Legacy field; no one-month model trained
+    forecast_horizon_days: int = 1
     direction: Literal["up", "down", "flat"]
     probability: float = Field(..., ge=0.0, le=1.0)
     predictedOpen: Optional[float] = None
@@ -30,7 +31,8 @@ class PriceTargetResult(BaseModel):
 
 class PredictionResult(BaseModel):
     earningsBeat: EarningsBeatResult
-    priceTarget: PriceTargetResult
+    priceTarget: Optional[PriceTargetResult] = None
+    model_status: str = "unavailable"
 
 class AISummary(BaseModel):
     text: str = Field(..., description="2-sentence investment thesis")

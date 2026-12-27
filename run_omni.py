@@ -1,129 +1,78 @@
-import subprocess
+"""Start only the local OMNI development processes; never kill existing services."""
+import argparse
 import os
+from pathlib import Path
+import shutil
+import subprocess
 import sys
-import threading
 import time
 
-# ANSI color codes for terminal
-COLORS = {
-    "ENG1": "\033[94m",    # Light Blue
-    "ENG2": "\033[95m",    # Magenta
-    "FRONTEND": "\033[96m",# Cyan
-    "BACKEND": "\033[92m", # Green
-    "SYSTEM": "\033[93m",  # Yellow
-    "RESET": "\033[0m"     # Reset
-}
 
-def stream_output(pipe, prefix, color):
-    """Reads lines from a pipe and prints them with a colored prefix."""
+ROOT = Path(__file__).resolve().parent
+
+
+def python_executable():
+    for filename in (".venv/Scripts/python.exe", ".venv/bin/python", ".venv-test/Scripts/python.exe",
+                     ".venv-test/bin/python", "omni_backend/venv/Scripts/python.exe"):
+        candidate = ROOT / filename
+        if candidate.is_file():
+            return str(candidate)
+    return sys.executable
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--with-models", action="store_true", help="Also launch existing local ML services.")
+    args = parser.parse_args()
+    npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
+    if not npm:
+        raise SystemExit("npm is unavailable. Install Node.js first.")
+    python = python_executable()
+    environment = os.environ.copy()
+    environment.setdefault("REDIS_URL", "redis://127.0.0.1:6379/0")
+    from urllib.parse import urlsplit
+    if urlsplit(environment["REDIS_URL"]).hostname not in ("127.0.0.1", "localhost", "::1"):
+        raise SystemExit("This local launcher only accepts a loopback Redis URL.")
+    environment["OMNI_IN_MEMORY"] = "false"
+    environment["ML_ENG1_URL"] = "http://127.0.0.1:8001"
+    environment["ML_ENG2_URL"] = "http://127.0.0.1:8002"
+    environment["NEXT_PUBLIC_OMNI_API"] = "http://127.0.0.1:8000"
+    environment["NEXT_PUBLIC_OMNI_WS"] = "ws://127.0.0.1:8000/ws/live/"
+    # Redis is explicitly a prerequisite, not a system service started by us.
+    commands = [
+        ("backend", [python, "manage.py", "runserver", "127.0.0.1:8000", "--noreload"], ROOT/"omni_backend"),
+        ("worker", [python, "manage.py", "refresh_market"], ROOT/"omni_backend"),
+        ("frontend", [npm, "run", "dev"], ROOT),
+    ]
+    if args.with_models:
+        commands.extend([
+            ("vision", [python, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8001"], ROOT/"ml"/"eng1"),
+            ("nlp", [python, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8002"], ROOT/"ml"/"eng2"),
+        ])
+    launched = []
     try:
-        for line in iter(pipe.readline, b''):
-            decoded_line = line.decode('utf-8', errors='replace').rstrip()
-            print(f"{color}[{prefix}] {decoded_line}{COLORS['RESET']}")
-    except Exception as e:
-        print(f"{COLORS['SYSTEM']}[SYSTEM] Error reading output for {prefix}: {e}{COLORS['RESET']}")
-
-def run_all():
-    print(f"{COLORS['SYSTEM']}==================================================={COLORS['RESET']}")
-    print(f"{COLORS['SYSTEM']}   🚀 OMNI Terminal: Unified Command Center{COLORS['RESET']}")
-    print(f"{COLORS['SYSTEM']}==================================================={COLORS['RESET']}")
-    
-    print(f"{COLORS['SYSTEM']}[SYSTEM] Cleaning up old processes to prevent port conflicts...{COLORS['RESET']}")
-    for port in [8000, 8001, 8002, 5173, 5174, 5175]:
-        try:
-            output = subprocess.check_output(f"netstat -ano | findstr :{port}", shell=True).decode()
-            for line in output.strip().split('\n'):
-                if 'LISTENING' in line:
-                    pid = line.strip().split()[-1]
-                    os.system(f"taskkill /PID {pid} /F >nul 2>&1")
-        except Exception:
-            pass
-    
-    root_dir = os.path.dirname(os.path.abspath(__file__))
-    
-    # We will use the VENV python executable if it exists
-    venv_python = os.path.join(root_dir, "omni_backend", "venv", "Scripts", "python.exe")
-    if os.path.exists(venv_python):
-        python_exe = venv_python
-    else:
-        python_exe = sys.executable
-    
-    processes = []
-    
-    # helper to start and stream
-    def start_service(name, cmd, cwd, env=None, color=COLORS["SYSTEM"]):
-        print(f"{COLORS['SYSTEM']}Starting {name}...{COLORS['RESET']}")
-        p = subprocess.Popen(
-            cmd,
-            cwd=cwd,
-            env=env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            shell=True if sys.platform == "win32" and cmd[0] == "npm" else False
-        )
-        t = threading.Thread(target=stream_output, args=(p.stdout, name, color))
-        t.daemon = True
-        t.start()
-        processes.append((name, p))
-        return p
-
-    # 1. Start ML Eng 1 (Vision)
-    ml1_env = os.environ.copy()
-    ml1_env["PYTHONPATH"] = "."
-    start_service(
-        "ENG1", 
-        [python_exe, "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"],
-        cwd=os.path.join(root_dir, "ml", "eng1"),
-        env=ml1_env,
-        color=COLORS["ENG1"]
-    )
-    
-    # 2. Start ML Eng 2 (NLP)
-    ml2_env = os.environ.copy()
-    ml2_env["PYTHONPATH"] = "."
-    start_service(
-        "ENG2", 
-        [python_exe, "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"],
-        cwd=os.path.join(root_dir, "ml", "eng2"),
-        env=ml2_env,
-        color=COLORS["ENG2"]
-    )
-    
-    # 3. Start React Frontend
-    start_service(
-        "FRONTEND", 
-        ["npm", "run", "dev"],
-        cwd=os.path.join(root_dir, "frontend"),
-        color=COLORS["FRONTEND"]
-    )
-    
-    # 4. Start Django Backend (Main Intelligence Hub)
-    start_service(
-        "BACKEND", 
-        [python_exe, "manage.py", "runserver", "0.0.0.0:8000"],
-        cwd=os.path.join(root_dir, "omni_backend"),
-        color=COLORS["BACKEND"]
-    )
-    
-    print(f"\n{COLORS['SYSTEM']}✅ ALL SYSTEMS ONLINE{COLORS['RESET']}")
-    print(f"{COLORS['SYSTEM']}---------------------------------------------------{COLORS['RESET']}")
-    print(f"{COLORS['FRONTEND']}- Frontend UI: http://localhost:5173{COLORS['RESET']}")
-    print(f"{COLORS['BACKEND']}- Master API:  http://localhost:8000{COLORS['RESET']}")
-    print(f"{COLORS['ENG1']}- ML Eng 1:    http://localhost:8001{COLORS['RESET']}")
-    print(f"{COLORS['ENG2']}- ML Eng 2:    http://localhost:8002{COLORS['RESET']}")
-    print(f"{COLORS['SYSTEM']}---------------------------------------------------{COLORS['RESET']}")
-    print(f"{COLORS['SYSTEM']}Press Ctrl+C to stop all services.{COLORS['RESET']}\n")
-    
-    try:
+        for name, cmd, cwd in commands:
+            print(f"Launching {name}: {cwd}", flush=True)
+            launched.append((name, subprocess.Popen(cmd, cwd=cwd, env=environment)))
+        print("Local processes launched. Check diagnostics for Redis and service readiness.")
+        print("Frontend: http://127.0.0.1:3000; Ctrl+C stops launched processes.", flush=True)
         while True:
+            for name, process in launched:
+                if process.poll() is not None:
+                    raise RuntimeError(f"{name} stopped with code {process.returncode}")
             time.sleep(1)
     except KeyboardInterrupt:
-        print(f"\n{COLORS['SYSTEM']}🛑 Shutting down all services...{COLORS['RESET']}")
-        for name, p in processes:
-            print(f"{COLORS['SYSTEM']}Terminating {name}...{COLORS['RESET']}")
-            p.terminate()
-            
-        sys.exit(0)
+        pass
+    finally:
+        for _, process in reversed(launched):
+            if process.poll() is None:
+                process.terminate()
+        for _, process in launched:
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+
 
 if __name__ == "__main__":
-    run_all()
+    main()

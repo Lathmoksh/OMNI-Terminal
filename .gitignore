@@ -51,3 +51,8 @@ share/
 
 # Databases
 *.sqlite3
+
+.venv/
+.venv-test/
+*.tsbuildinfo
+/LOCAL_CHANGES.md

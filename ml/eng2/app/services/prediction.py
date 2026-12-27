@@ -9,15 +9,12 @@ stage1_flawless_momentum.pkl + stage2_flawless_classifier.pkl architecture.
 """
 
 import os
-import random
 import joblib
 import httpx
 import numpy as np
 import structlog
 import pandas as pd
-from ta.momentum import RSIIndicator
-from ta.trend import MACD, EMAIndicator, SMAIndicator
-from ta.volatility import BollingerBands, AverageTrueRange
+from app.services.features import STAGE_FEATURES, build_features
 from app.models.schemas import PredictionResult, EarningsBeatResult, PriceTargetResult
 
 logger = structlog.get_logger()
@@ -26,12 +23,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS_DIR = os.path.join(BASE_DIR, "..", "models", "engineer2")  # eng2/models/engineer2
 
 # ── New 2-Stage Feature List (strictly stationary) ──────────────────────────
-STAGE_FEATURES = [
-    'Daily_Return', 'Ret_T_minus_1', 'Ret_T_minus_2', 'Ret_T_minus_3',
-    'RSI_14', 'MACD_Pct', 'BB_Upper_Dist', 'BB_Lower_Dist',
-    'Dist_from_MA20', 'Dist_from_MA50', 'ATR_Pct',
-    'Rolling_Vol_20d', 'VaR_95', 'Max_Drawdown'
-]
+
 
 # ── Amplifier constants (from predict.py calibration) ───────────────────────
 TRUE_NEUTRAL = 0.515   # XGBoost long-bias correction
@@ -104,50 +96,12 @@ def fetch_features_for_ticker(ticker: str) -> pd.DataFrame:
         df = df.iloc[:-1].reset_index(drop=True)
     # ------------------------------------
 
-    close = df['close']
-    high = df['high']
-    low = df['low']
+    df = build_features(df)
+    valid = df.dropna(subset=STAGE_FEATURES)
+    if valid.empty:
+        raise ValueError("insufficient daily OHLC history for model features")
+    return valid.iloc[[-1]]
 
-    # ── Returns ─────────────────────────────────────────────────────────────
-    df['Daily_Return'] = close.pct_change(1)
-    df['Ret_T_minus_1'] = df['Daily_Return'].shift(1)
-    df['Ret_T_minus_2'] = df['Daily_Return'].shift(2)
-    df['Ret_T_minus_3'] = df['Daily_Return'].shift(3)
-
-    # ── RSI ──────────────────────────────────────────────────────────────────
-    df['RSI_14'] = RSIIndicator(close, window=14).rsi()
-
-    # ── MACD (percentage of close, stationary) ──────────────────────────────
-    macd_obj = MACD(close, window_slow=26, window_fast=12, window_sign=9)
-    df['MACD_Pct'] = macd_obj.macd() / close
-
-    # ── Bollinger Bands (distance from bands, stationary) ───────────────────
-    bb = BollingerBands(close, window=20, window_dev=2)
-    df['BB_Upper_Dist'] = (bb.bollinger_hband() - close) / close
-    df['BB_Lower_Dist'] = (close - bb.bollinger_lband()) / close
-
-    # ── Moving Average distances (stationary) ───────────────────────────────
-    ma20 = SMAIndicator(close, window=20).sma_indicator()
-    ma50 = SMAIndicator(close, window=50).sma_indicator()
-    df['Dist_from_MA20'] = (close - ma20) / close
-    df['Dist_from_MA50'] = (close - ma50) / close
-
-    # ── ATR (percentage of close, stationary) ───────────────────────────────
-    atr_obj = AverageTrueRange(high, low, close, window=14)
-    df['ATR_14'] = atr_obj.average_true_range()
-    df['ATR_Pct'] = df['ATR_14'] / close
-
-    # ── Rolling Volatility ──────────────────────────────────────────────────
-    df['Rolling_Vol_20d'] = df['Daily_Return'].rolling(20).std()
-
-    # ── VaR 95% (5th percentile of trailing 20-day returns) ─────────────────
-    df['VaR_95'] = df['Daily_Return'].rolling(20).quantile(0.05)
-
-    # ── Max Drawdown (trailing 20-day) ──────────────────────────────────────
-    rolling_max = close.rolling(20).max()
-    df['Max_Drawdown'] = (close - rolling_max) / rolling_max
-
-    return df.dropna().iloc[[-1]]
 
 
 def _clamp(val: float, lo: float = -1.0, hi: float = 1.0) -> float:
@@ -209,8 +163,8 @@ def generate_predictions(
     )
 
     # ── 2-Stage XGBoost Execution ────────────────────────────────────────────
-    models = load_models()
     try:
+        models = load_models()
         latest_row = fetch_features_for_ticker(ticker)
         X_features = latest_row[STAGE_FEATURES]
         current_close = float(latest_row['close'].values[0])
@@ -229,7 +183,7 @@ def generate_predictions(
 
         # Conviction & volatility-scaled smart return
         conviction_score = (bullish_prob - 0.5) * 2.0
-        smart_expected_return = conviction_score * volatility * 0.60
+        smart_expected_return = raw_expected_return
 
         # Predicted OHLC
         pred_close = current_close * (1 + smart_expected_return)
@@ -253,9 +207,9 @@ def generate_predictions(
             direction = "flat"
 
         price_t = PriceTargetResult(
-            oneMonth=round(pred_close, 2),
+            forecast_horizon_days=1,
             direction=direction,
-            probability=round(random.uniform(0.40, 0.59), 3),
+            probability=round(raw_bullish_prob, 3),
             predictedOpen=round(pred_open, 2),
             predictedHigh=round(pred_high, 2),
             predictedLow=round(pred_low, 2),
@@ -273,19 +227,7 @@ def generate_predictions(
 
     except Exception as e:
         logger.warning("xgboost_2stage_failed_fallback", ticker=ticker, error=str(e))
-        # Heuristic fallback when models are unavailable
-        signal_strength = sentiment + (net_insider * 0.2) + (activity_score * 0.5)
-        adjusted_signal = signal_strength * (15.0 / max(15.0, vix)) * (1.0 + short_ratio)
-        direction = "up" if adjusted_signal > 0 else "down" if adjusted_signal < 0 else "flat"
+        return PredictionResult(earningsBeat=earnings, priceTarget=None,
+                                model_status="unavailable")
 
-        price_t = PriceTargetResult(
-            oneMonth=100.0 * (1 + (adjusted_signal * 0.15)),
-            direction=direction,
-            probability=round(random.uniform(0.40, 0.59), 3),
-            predictedOpen=100.0,
-            predictedHigh=100.0 * (1 + max(adjusted_signal, 0) * 0.15),
-            predictedLow=100.0 * (1 + min(adjusted_signal, 0) * 0.15),
-            predictedClose=100.0 * (1 + (adjusted_signal * 0.15)),
-        )
-
-    return PredictionResult(earningsBeat=earnings, priceTarget=price_t)
+    return PredictionResult(earningsBeat=earnings, priceTarget=price_t, model_status="xgboost")

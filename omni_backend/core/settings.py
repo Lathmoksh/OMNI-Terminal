@@ -60,12 +60,29 @@ TEMPLATES = [
 WSGI_APPLICATION = 'core.wsgi.application'
 ASGI_APPLICATION = 'core.asgi.application'
 
-# Channel layers for WebSocket support
-CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels.layers.InMemoryChannelLayer',
-    },
-}
+# Shared Redis is the default. In-memory is explicitly for single-process tests.
+REDIS_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
+OMNI_IN_MEMORY = os.getenv("OMNI_IN_MEMORY", "false").lower() == "true"
+MARKET_REFRESH_INTERVAL_SECONDS = int(os.getenv("MARKET_REFRESH_INTERVAL_SECONDS", "90"))
+MARKET_MAX_BAR_AGE_SECONDS = int(os.getenv("MARKET_MAX_BAR_AGE_SECONDS", "180"))
+MARKET_CACHE_TTL_SECONDS = int(os.getenv("MARKET_CACHE_TTL_SECONDS", "86400"))
+
+if OMNI_IN_MEMORY:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+                           "LOCATION": "omni-market"}}
+    CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+else:
+    CACHES = {"default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+        "TIMEOUT": MARKET_CACHE_TTL_SECONDS,
+        "KEY_PREFIX": "omni-market",
+        "OPTIONS": {"socket_connect_timeout": 2, "socket_timeout": 2},
+    }}
+    CHANNEL_LAYERS = {"default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {"hosts": [REDIS_URL], "prefix": "omni-channels"},
+    }}
 
 DATABASES = {
     'default': {

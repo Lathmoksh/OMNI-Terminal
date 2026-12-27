@@ -1,3 +1,5 @@
+> **Local market-feed upgrade:** [Setup, runtime limitations and verification](LOCAL_MARKET_UPGRADE.md). The root Next.js UI uses real DRF snapshots/WebSockets from a Redis-backed polling worker. Configured instrument count is not a guarantee of live data or model performance. The existing Vite frontend remains available.
+
 <div align="center">
   <img src="https://via.placeholder.com/150x150?text=OMNI" alt="OMNI Terminal Logo" width="150" height="150" />
   <h1>OMNI Terminal</h1>

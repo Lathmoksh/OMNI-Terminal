@@ -90,6 +90,9 @@ def entity_detail(request, name: str):
     finally:
         loop.close()
     
+    if financial.get("source_status") == "demo_fallback" or not financial.get("entity"):
+        return Response({"error": "Market data unavailable; no demo values returned."}, status=503)
+
     # Build knowledge graph
     knowledge_graph = build_knowledge_graph(name)
     
@@ -102,6 +105,8 @@ def entity_detail(request, name: str):
     
     # Construct the unified response
     response = {
+        # Legacy model/provider fallbacks may be synthetic; UI must not treat as live.
+        'data_notice': 'Legacy analysis may include fallback values; not verified live market data.',
         'entity': financial.get('entity', {}),
         'intelligenceScore': intelligence_score,
         'liveFeed': financial.get('liveFeed', []) + text_ml.get('liveFeed', []) + geospatial.get('liveFeed', []),
@@ -138,7 +143,10 @@ def query_entity(request):
       3. Groq synthesis prompt shaped by intent_focus
       4. Unified response returned
     """
-    user_query = request.data.get('query', '').strip()
+    user_query = request.data.get('query', '')
+    if not isinstance(user_query, str):
+        return Response({"error": "query must be a string"}, status=400)
+    user_query = user_query.strip()
     if not user_query:
         return Response(
             {'error': 'Request body must contain a "query" field.'},
@@ -166,12 +174,15 @@ def query_entity(request):
         
         # Dynamically scale fallback target based on real financial price to fix the chart drop
         current_price = financial.get('entity', {}).get('price', 0)
-        p_target = text_ml.get('predictions', {}).get('priceTarget', {})
+        p_target = (text_ml.get('predictions', {}).get('priceTarget') or {})
         if current_price and p_target.get('oneMonth') == 950:
             p_target['oneMonth'] = round(current_price * 1.05, 2)
 
     finally:
         loop.close()
+
+    if financial.get("source_status") == "demo_fallback" or not financial.get("entity"):
+        return Response({"error": "Market data unavailable; no demo values returned."}, status=503)
 
     knowledge_graph = build_knowledge_graph(entity_key)
     intelligence_score = calculate_intelligence_score(
@@ -194,6 +205,7 @@ def query_entity(request):
             'confidence':   intent['confidence'],
             'raw_query':    user_query,
         },
+         'data_notice': 'Legacy analysis may include fallback values; not verified live market data.',
         'entity':           financial.get('entity', {}),
         'intelligenceScore': intelligence_score,
         'liveFeed':         financial.get('liveFeed', []) + text_ml.get('liveFeed', []) + geospatial.get('liveFeed', []),

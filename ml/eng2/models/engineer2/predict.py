@@ -1,5 +1,13 @@
 import pandas as pd
 import numpy as np
+import time
+import sys
+from pathlib import Path
+ENG2 = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ENG2))
+from app.services.features import STAGE_FEATURES, build_features
+import pandas as pd
+import numpy as np
 import xgboost as xgb
 import joblib
 import yfinance as yf
@@ -32,42 +40,15 @@ class HedgeFundPredictor:
         self.stage2_model = joblib.load(stage2_path)
         
         # --- The Clean Feature List (Strictly Stationary) ---
-        self.features = [
-            'Daily_Return', 'Ret_T_minus_1', 'Ret_T_minus_2', 'Ret_T_minus_3',
-            'RSI_14', 'MACD_Pct', 'BB_Upper_Dist', 'BB_Lower_Dist', 
-            'Dist_from_MA20', 'Dist_from_MA50', 'ATR_Pct', 
-            'Rolling_Vol_20d', 'VaR_95', 'Max_Drawdown'
-        ]
+        self.features = STAGE_FEATURES
 
     def _calculate_live_features(self, df):
-        # Calculate exactly the same features as build_features.py dynamically
-        df['Daily_Return'] = df['Close'].pct_change()
-        df['Ret_T_minus_1'] = df['Daily_Return'].shift(1)
-        df['Ret_T_minus_2'] = df['Daily_Return'].shift(2)
-        df['Ret_T_minus_3'] = df['Daily_Return'].shift(3)
-
-        df['RSI_14'] = calculate_rsi(df['Close'])
-        df['MACD'] = df['Close'].ewm(span=12).mean() - df['Close'].ewm(span=26).mean()
-        
-        bb_std = df['Close'].rolling(20).std()
-        bb_mid = df['Close'].rolling(20).mean()
-        df['BB_Upper_Dist'] = (df['Close'] - (bb_mid + (bb_std * 2))) / df['Close']
-        df['BB_Lower_Dist'] = (df['Close'] - (bb_mid - (bb_std * 2))) / df['Close']
-        
-        ma_20 = df['Close'].rolling(20).mean()
-        ma_50 = df['Close'].rolling(50).mean()
-        df['Dist_from_MA20'] = (df['Close'] - ma_20) / ma_20
-        df['Dist_from_MA50'] = (df['Close'] - ma_50) / ma_50
-        
-        high_low = df['High'] - df['Low']
-        high_close = np.abs(df['High'] - df['Close'].shift(1))
-        low_close = np.abs(df['Low'] - df['Close'].shift(1))
-        df['ATR_14'] = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1).rolling(14).mean()
-        
-        df['Rolling_Vol_20d'] = df['Daily_Return'].rolling(20).std()
-        df['VaR_95'] = df['Daily_Return'].rolling(100).quantile(0.05)
-        df['Max_Drawdown'] = (df['Close'] / df['Close'].rolling(252, min_periods=1).max()) - 1
-        return df
+        # Shared feature definitions used by train_pipeline and FastAPI inference.
+        bars = df.rename(columns={"Close":"close", "High":"high", "Low":"low"})
+        calculated = build_features(bars)
+        calculated = calculated.rename(columns={"close":"Close", "high":"High", "low":"Low"})
+        calculated["MACD"] = calculated["MACD_Pct"] * calculated["Close"]
+        return calculated
 
     def fetch_fundamentals(self, ticker):
         """Live Fundamental Data Fetcher"""
@@ -130,7 +111,7 @@ class HedgeFundPredictor:
         # ------------------------------------
         
         # Drop any rows still NaN after feature computation (warm-up rows)
-        stock_data = stock_data.dropna(subset=['ATR_14', 'Rolling_Vol_20d', 'VaR_95', 'Max_Drawdown']).reset_index(drop=True)
+        stock_data = stock_data.dropna(subset=STAGE_FEATURES).reset_index(drop=True)
         if stock_data.empty:
             return {"error": f"Insufficient history to compute all risk features for {ticker}."}
             
@@ -246,8 +227,8 @@ class HedgeFundPredictor:
 # ==============================================================
 if __name__ == "__main__":
     # Ensure these point to your newly trained FLAWLESS models
-    S1 = r"C:\Users\01roh\Downloads\hackathon\ml\eng2\models\engineer2\stage1_flawless_momentum.pkl" 
-    S2 = r"C:\Users\01roh\Downloads\hackathon\ml\eng2\models\engineer2\stage2_flawless_classifier.pkl"
+    S1 = str(Path(__file__).resolve().parent / "stage1_flawless_momentum.pkl")
+    S2 = str(Path(__file__).resolve().parent / "stage2_flawless_classifier.pkl")
     
     try:
         engine = HedgeFundPredictor(S1, S2)

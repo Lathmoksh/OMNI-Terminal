@@ -1,51 +1,35 @@
-import json
-import asyncio
-from channels.generic.websocket import AsyncWebsocketConsumer
+"""WebSocket delivery of the worker's shared cached market snapshots."""
+from asgiref.sync import sync_to_async
+from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from .market_feed import GROUP, parse_symbols, snapshot
 
 
-class LiveFeedConsumer(AsyncWebsocketConsumer):
-    """WebSocket consumer for real-time live feed updates."""
-    
+class LiveFeedConsumer(AsyncJsonWebsocketConsumer):
     async def connect(self):
-        self.room_group_name = 'live_feed'
-        
-        # Join room group
-        await self.channel_layer.group_add(
-            self.room_group_name,
-            self.channel_name
-        )
-        
+        self.symbols = parse_symbols(None)
         await self.accept()
-        
-        # Start sending periodic updates
-        self.keep_running = True
-        asyncio.create_task(self.send_periodic_updates())
-    
-    async def disconnect(self, close_code):
-        self.keep_running = False
-        await self.channel_layer.group_discard(
-            self.room_group_name,
-            self.channel_name
-        )
-    
-    async def receive(self, text_data):
-        """Handle incoming messages (e.g., entity subscriptions)."""
-        data = json.loads(text_data)
-        entity = data.get('entity', 'NVIDIA')
-        
-        # Acknowledge subscription
-        await self.send(text_data=json.dumps({
-            'type': 'subscription',
-            'entity': entity,
-            'status': 'subscribed'
-        }))
-    
-    async def send_periodic_updates(self):
-        """No synthetic data updates - only authentic connections pass through"""
-        while self.keep_running:
-            await asyncio.sleep(5)
+        await self.channel_layer.group_add(GROUP, self.channel_name)
+        await self.send_snapshot()
 
-    
-    async def live_update(self, event):
-        """Handle live_update messages from channel layer."""
-        await self.send(text_data=json.dumps(event['data']))
+    async def disconnect(self, close_code):
+        await self.channel_layer.group_discard(GROUP, self.channel_name)
+
+    async def receive_json(self, content, **kwargs):
+        try:
+            if not isinstance(content, dict) or content.get("type") != "subscribe":
+                raise ValueError("send {'type': 'subscribe', 'symbols': [...]}")
+            self.symbols = parse_symbols(content.get("symbols"))
+        except ValueError as exc:
+            await self.send_json({"type": "error", "error": str(exc)})
+            return
+        await self.send_snapshot()
+
+    async def send_snapshot(self):
+        try:
+            payload = await sync_to_async(snapshot, thread_sensitive=False)(self.symbols)
+            await self.send_json({"type": "quotes", **payload})
+        except Exception:
+            await self.send_json({"type": "error", "error": "market cache unavailable"})
+
+    async def market_refresh(self, event):
+        await self.send_snapshot()
